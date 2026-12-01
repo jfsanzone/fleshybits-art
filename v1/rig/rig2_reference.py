@@ -41,8 +41,8 @@ def monster(parts,T=360):
         elif mt=='headSides': back.append((ei,ea['anchor'],(neck[0],neck[1]-hh*0.55),hi.width*hs*1.45/ei.width))
         else: front.append((ei,ea['anchor'],(neck[0],neck[1]-hh*(1-ha['face'][1]/ha['neck'][1])* 1.0),hi.width*hs*0.42/ei.width))
     for L in back: place(C,*L)
-    place(C,hi,ha['neck'],neck,hs)
     place(C,ti,(0,0),(ox,oy),ts)
+    place(C,hi,ha['neck'],neck,hs)
     for L in front: place(C,*L)
     return C.crop(C.getbbox())
 def sheet(specs,out,T=300,cols=4,label=True):
