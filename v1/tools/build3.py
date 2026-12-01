@@ -22,7 +22,7 @@ def runs(col):
     return r
 rng=np.random.default_rng(3)
 for n in rings:
-    if n in ('tent','butcher'): continue
+    if n in ('tent',): continue
     O=np.array(Image.open(f'mats/orig/arena-{n}.jpg').convert('RGB')).astype(np.float32)
     H,W=O.shape[:2]; A=O.copy()
     F=np.array(Image.open(f'mats/orig/arena-{n}-front.png').convert('RGBA')); ps=sorted(posts[n]); X0,X1=int(ps[0][1]*W)+1,int(ps[-1][0]*W)-1
