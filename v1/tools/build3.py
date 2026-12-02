@@ -133,10 +133,20 @@ for n in rings:
         S0=stub0&~ndi.binary_dilation(poly,iterations=1)
         rope5=(((hs5[...,0]>0.84)|(hs5[...,0]<0.06))&(hs5[...,1]>0.25)&(hs5[...,2]>0.35))|(hs5[...,2]<0.10)
         W5=(~(ndi.binary_dilation(S0,iterations=3)|ndi.binary_dilation(F[...,3]>10,iterations=5)|ndi.binary_dilation(rope5,iterations=1))).astype(np.float32); W5[:,:X0-1]=0; W5[:,X1+1:]=0
-        FIL=A.copy(); todo=S0.copy()
-        for sg in [(4,6),(10,18),(25,45),(60,120)]:
-            d5=ndi.gaussian_filter(W5,sg)[...,None]; n5=np.stack([ndi.gaussian_filter(A[...,c]*W5,sg) for c in range(3)],-1)/np.maximum(d5,1e-6)
-            sel=todo&(d5[...,0]>0.04); FIL[sel]=n5[sel]; todo=todo&~sel
+        FIL=A.copy(); R5=ndi.binary_dilation(rope5|ndi.binary_dilation(F[...,3]>10,iterations=4),iterations=1)
+        for x in range(X0,X1):
+            col=S0[:,x]
+            if not col.any(): continue
+            for y0,y1 in runs(col):
+                ty=y0-1
+                while ty>y0-80 and R5[ty,x]: ty-=1
+                by=y1
+                while by<y1+80 and R5[by,x]: by+=1
+                ct=A[max(0,ty-2):ty+1,x].mean(0); cb=A[by:by+3,x].mean(0)
+                t=((np.arange(y0,y1)-ty)/max(by-ty,1)).clip(0,1)[:,None]
+                FIL[y0:y1,x]=ct*(1-t)+cb*t
+        FIL=ndi.gaussian_filter(FIL,(0.1,3,0)) if False else FIL
+        sm5=ndi.gaussian_filter(FIL,(0,2.5,0)); FIL=np.where(S0[...,None],sm5,FIL)
         al=np.clip(ndi.gaussian_filter(S0.astype(np.float32),2.5)*1.5,0,1)[...,None]
         FIL=FIL+(rng.standard_normal((H,W,1))*2.0)
         A=(A*(1-al)+FIL*al).clip(0,255).astype(np.uint8)

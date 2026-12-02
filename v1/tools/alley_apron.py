@@ -7,7 +7,9 @@ rng=np.random.default_rng(5)
 ra=np.zeros(W,int)
 for x in range(W):
     ys=np.where(B[585:760,x,3]>40)[0]; ra[x]=585+ys[0] if len(ys) else -1
-ok=ra>0; ra_s=ndi.median_filter(np.where(ok,ra,int(np.median(ra[ok]))),9)
+import json
+ps=sorted(json.load(open('v3/posts.json'))['alley']); XA,XB=int(ps[0][1]*W)+1,int(ps[-1][0]*W)-1
+ok=(ra>0)&(np.arange(W)>=XA)&(np.arange(W)<XB); ra_s=ndi.median_filter(np.where(ok,ra,int(np.median(ra[ok]))),9)
 REF=np.array([B[ra_s[x]+22:ra_s[x]+27,x,:3].mean(0) if ok[x] else [0,0,0] for x in range(W)]); REF=ndi.gaussian_filter1d(REF,10,axis=0)
 for x in range(W):
     if not ok[x]: continue
